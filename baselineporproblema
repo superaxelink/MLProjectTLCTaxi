@@ -1,0 +1,6 @@
+Tipo de problema	                Baseline	                                                                Por qué
+Clasificación binaria	            Clase mayoritaria	                                                        Si el 70% es "sí", predecir "sí" siempre da 70% accuracy
+Clasificación multiclase	        Clase mayoritaria	                                                        Ídem
+Regresión	                        Media (o mediana) del train	                                                Predice el valor central. Es el "no sé nada"
+Serie temporal con estacionalidad	Seasonal naive	Predice el mismo período anterior.                          Es el "no sé nada pero sé que hay estacionalidad"
+Serie temporal sin estacionalidad	Persistencia (último valor)	                                                Predice el último valor. Es el "no cambia nada"

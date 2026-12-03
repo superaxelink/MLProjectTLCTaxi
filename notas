@@ -1,0 +1,24 @@
+El train_test_split simple (el que usas para tráfico) es solo uno de varios. La elección depende de la estructura de tus datos :
+
+Split Temporal (TimeSeriesSplit)
+Es el que usas tú. Se usa cuando el orden importa (series temporales, tráfico, precios). El train siempre es el pasado y el test el futuro. Nunca se baraja .
+
+Split Estratificado (StratifiedKFold)
+Se usa en clasificación con clases desbalanceadas (ej. 95% sano, 5% enfermo). Fuerza que cada fold (y el test) tenga la misma proporción de clases que el dataset original. Si no lo haces, un fold podría no tener ningún caso de la clase minoritaria y las métricas serían basura .
+
+Split por Grupos (GroupKFold)
+Se usa cuando tienes observaciones correlacionadas (ej. varias imágenes del mismo paciente, o varios viajes del mismo conductor). El grupo entero (el paciente, el conductor) va a train o a test, nunca a ambos. Si no, el modelo "memoriza" al paciente y las métricas se inflan .
+
+Cross-Validation (K-Fold)
+En lugar de un solo split, divides en K partes y entrenas K veces, rotando cuál es el test. Se usa cuando el dataset es pequeño (menos de ~5000 filas) porque un solo split puede ser engañoso por azar . Para tu caso (miles de filas), no es imprescindible.
+
+Deep Learning
+En DL se suele usar un split de 3 vías: Train / Validation / Test. El Validation se usa para early stopping y ajustar hiperparámetros, y el Test solo se toca al final. Con datos masivos, a veces basta un split fijo grande (90/5/5) sin CV .
+
+
+Si tus datos...	El split debe ser...	Por qué
+Tienen orden temporal (tráfico, ventas, precios)	Temporal (shuffle=False o TimeSeriesSplit)	El futuro no puede estar en el train
+Tienen clases desbalanceadas (95% sano, 5% enfermo)	Estratificado (stratify=y)	Cada fold debe tener la misma proporción de clases
+Tienen grupos correlacionados (varias fotos del mismo paciente)	Por grupos (GroupKFold)	El mismo grupo no puede estar en train y test
+Son independientes y balanceados (precio de casas)	Aleatorio (train_test_split con shuffle)	No hay orden ni grupos que respetar
+El dataset es muy pequeño (<5000 filas)	Cross-validation (K-Fold)	Un solo split puede ser engañoso por azar

@@ -5,6 +5,10 @@ __pycache__/
 .venv/
 venv/
 
+## Archivos de prueba
+src/pipelines/extract_v0.py
+src/pipelines/transform_v0.py
+
 # Pytest
 .pytest_cache/
 
