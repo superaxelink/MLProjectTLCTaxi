@@ -13,6 +13,10 @@ TAXI_SCHEMAS = {
     'yellow': {
         'datetime_cols': ['tpep_pickup_datetime', 'tpep_dropoff_datetime'],
         'critical_cols': ['tpep_pickup_datetime', 'tpep_dropoff_datetime'],
+        'rename': {
+            'tpep_pickup_datetime':'pickup_datetime', 
+            'tpep_dropoff_datetime':'dropoff_datetime'
+        },
         # Considerar reducir tamañó a futuro
         'int_cols': {'vendorid': 'int16', 'pulocationid': 'int32', 'dolocationid': 'int32', 
                      'payment_type': 'int16', 'passenger_count': 'int8', 'ratecodeid': 'int8'},
@@ -38,14 +42,52 @@ TAXI_SCHEMAS = {
                 'congestion_surcharge': 0.0,
                 'airport_fee': 0.0,
                 'cbd_congestion_fee': 0.0,   # Nueva columna desde 2025 [citation:8]
+                'payment_type': 5,
             },
         'exclude_rules': [
             {'column': 'payment_type', 'op': 'eq', 'value': 0, 'reason': 'Flex Fare, out of scope'},
         ]
     },
-    # 'green': {},
+    'green': {
+        'datetime_cols': ['lpep_pickup_datetime', 'lpep_dropoff_datetime'],
+        'critical_cols': ['lpep_pickup_datetime', 'lpep_dropoff_datetime'],
+        'rename': {
+            'lpep_pickup_datetime':'pickup_datetime', 
+            'lpep_dropoff_datetime':'dropoff_datetime'
+        },
+        # Considerar reducir tamañó a futuro
+        'int_cols': {'vendorid': 'int16', 'pulocationid': 'int32', 'dolocationid': 'int32', 
+                     'payment_type': 'int16', 'passenger_count': 'int8', 'ratecodeid': 'int8'},
+        'float_cols': ['trip_distance', 'fare_amount', 'extra', 'mta_tax', 'tip_amount', 'tolls_amount', 
+                       'improvement_surcharge', 'total_amount', 'congestion_surcharge', 'airport_fee', 
+                       'cbd_congestion_fee'],
+        'categorical_cols': ['store_and_fwd_flag'],
+        'fill_defaults': {
+                # Categóricas / conteos
+                'passenger_count': 0, # Decisión: si falta, asume 0 (aunque sea viaje sin pasajeros registrados)
+                'ratecodeid': 1, # Decisión: rate code por defecto = 1 (Standard rate)
+                # Flag de store-and-forward
+                'store_and_fwd_flag': 'N',   # Decisión: asumir "no store and forward" (tu razonamiento)
+                # Montos y distancias (todos con default 0)
+                'trip_distance': 0.0,
+                'fare_amount': 0.0,
+                'extra': 0.0,
+                'mta_tax': 0.0,
+                'tip_amount': 0.0,
+                'tolls_amount': 0.0,
+                'improvement_surcharge': 0.0,
+                'total_amount': 0.0,
+                'congestion_surcharge': 0.0,
+                'airport_fee': 0.0,
+                'cbd_congestion_fee': 0.0,   # Nueva columna desde 2025 [citation:8]
+                'payment_type': 5,
+            },
+        'exclude_rules': [
+            {'column': 'payment_type', 'op': 'eq', 'value': 0, 'reason': 'Flex Fare, out of scope'},
+        ]
+    },
     # 'fhv': {},
-    # 'fhvhv': {}
+    # 'hvfhv': {}
 }
 
 def setup_logging(log_dir: Path=Path('logs'))->None:
@@ -91,6 +133,7 @@ class Config:
     raw_data_dir: Path = PROJECT_ROOT / os.getenv("RAW_DATA_DIR", "data/raw")
     #processed_data_dir: Path = Path('data/processed')
     processed_data_dir: Path = PROJECT_ROOT / os.getenv("PROCESSED_DATA_DIR","data/processed")
+    aggregated_data_dir: Path = PROJECT_ROOT / os.getenv("AGGREGATED_DATA_DIR","data/aggregated")
     #base_url: str = 'https://d37ci6vzurychx.cloudfront.net/trip-data'
     base_url: str = os.getenv("BASE_URL","https://d37ci6vzurychx.cloudfront.net/trip-data")
     #raw_data_dir: Path = Path('../data/raw')

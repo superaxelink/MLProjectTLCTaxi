@@ -36,7 +36,46 @@ OPS = {
     'not_in': lambda s, v: ~s.isin(v),
 }
 
-def transform_yellow(df: pd.DataFrame, schema: dict) -> pd.DataFrame:
+# ==========================================
+# NUEVO: Carga del mapeo de zonas
+# ==========================================
+def load_zone_mapping(path: str = base_path + '/taxi_zone_lookup.csv') -> tuple:
+    """
+    Carga el mapeo de LocationID -> Zone y LocationID -> Borough.
+    Retorna (id_to_zone, id_to_borough).
+    """
+    zones = pd.read_csv(path)
+    id_to_zone = dict(zip(zones['LocationID'], zones['Zone']))
+    id_to_borough = dict(zip(zones['LocationID'], zones['Borough']))
+    return id_to_zone, id_to_borough
+
+# ==========================================
+# NUEVO: Añadir nombres de zonas (solo para EDA/interpretación)
+# ==========================================
+def add_zone_names(df: pd.DataFrame, id_to_zone: dict) -> pd.DataFrame:
+    """
+    Añade columnas con el NOMBRE de la zona.
+    IMPORTANTE: Estas columnas son solo para EDA y para renombrar
+    el Feature Importance después. NO deben entrar al modelo.
+    """
+
+    log.info("=== add_zone_names llamada ===")
+    log.info("Columnas disponibles: %s", list(df.columns))
+
+    df = df.copy()
+    # Ajusta los nombres según tu schema (PULocationID, DOLocationID)
+    if 'pulocationid' in df.columns:
+        df['puzone_name'] = df['pulocationid'].map(id_to_zone).fillna('Unknown')
+        log.info("puzone_name añadida. Nulos: %d", df['puzone_name'].isna().sum())
+    if 'dolocationid' in df.columns:
+        df['dozone_name'] = df['dolocationid'].map(id_to_zone).fillna('Unknown')
+        log.info("dozone_name añadida. Nulos: %d", df['dozone_name'].isna().sum())
+    return df
+
+
+def transform_yellow(df: pd.DataFrame, 
+                     schema: dict, 
+                     id_to_zone: dict = None) -> pd.DataFrame:
     
     # Transforma el DataFrame de taxi amarillo según el esquema proporcionado.
     
@@ -47,7 +86,6 @@ def transform_yellow(df: pd.DataFrame, schema: dict) -> pd.DataFrame:
     ### 2. Parsear datetimes
     # These columns are already in datetime format, 
     # but we can convert them to datetime format to ensure consistency and avoid any potential issues with data types. 
-    
     for col in schema['datetime_cols']:
         if col in df.columns:
             # En este caso errors='coerce'convierte datos invalidos o mal formateados a NaT (NaN?)(Not a Time), 
@@ -86,6 +124,15 @@ def transform_yellow(df: pd.DataFrame, schema: dict) -> pd.DataFrame:
     for col in schema['categorical_cols']:
         if col in df.columns:
             df[col] = df[col].astype('category')
+
+    ### 8. Cambiar y unificar nombres de columnas
+    if 'rename' in schema:
+        df = df.rename(columns=schema['rename'])
+
+    ### 9. NUEVO: Añadir nombres de zonas (solo si se proporciona el mapeo)
+    if id_to_zone is not None:
+        df = add_zone_names(df, id_to_zone)
+
     return df
 
 #df_raw = pd.read_parquet("yellow_tripdata_2024-01.parquet")
